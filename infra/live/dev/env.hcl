@@ -1,7 +1,7 @@
 
 locals {
   environment = "dev"
-  name        = "file-upload-and-rag-dev"
+  name        = "file-upload-and-rag"
   vpc_cidr    = "10.10.0.0/16"
 
   nat_gateway_mode = "none"

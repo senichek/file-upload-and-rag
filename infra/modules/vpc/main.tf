@@ -24,7 +24,7 @@ resource "aws_vpc" "this" {
   enable_dns_hostnames = true
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-vpc"
+    Name = "${var.name}-${var.environment}-vpc"
   })
 }
 
@@ -36,7 +36,7 @@ resource "aws_internet_gateway" "this" {
   vpc_id = aws_vpc.this.id
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-igw"
+    Name = "${var.name}-${var.environment}-igw"
   })
 }
 
@@ -53,7 +53,7 @@ resource "aws_subnet" "public" {
   map_public_ip_on_launch = true
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-public-${var.availability_zones[count.index]}"
+    Name = "${var.name}-${var.environment}-public-${var.availability_zones[count.index]}"
     Tier = "public"
   })
 }
@@ -71,7 +71,7 @@ resource "aws_subnet" "private_app" {
   map_public_ip_on_launch = false
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-private-app-${var.availability_zones[count.index]}"
+    Name = "${var.name}-${var.environment}-private-app-${var.availability_zones[count.index]}"
     Tier = "private-app"
   })
 }
@@ -89,7 +89,7 @@ resource "aws_subnet" "private_db" {
   map_public_ip_on_launch = false
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-private-db-${var.availability_zones[count.index]}"
+    Name = "${var.name}-${var.environment}-private-db-${var.availability_zones[count.index]}"
     Tier = "private-db"
   })
 }
@@ -102,7 +102,7 @@ resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-public-rt"
+    Name = "${var.name}-${var.environment}-public-rt"
   })
 }
 
@@ -129,7 +129,7 @@ resource "aws_route_table" "private_app" {
   vpc_id = aws_vpc.this.id
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-private-app-${var.availability_zones[count.index]}-rt"
+    Name = "${var.name}-${var.environment}-private-app-${var.availability_zones[count.index]}-rt"
   })
 }
 
@@ -149,7 +149,7 @@ resource "aws_eip" "nat" {
   domain = "vpc"
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-nat-eip-${count.index + 1}"
+    Name = "${var.name}-${var.environment}-nat-eip-${count.index + 1}"
   })
 }
 
@@ -163,7 +163,7 @@ resource "aws_nat_gateway" "this" {
   ].id
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-nat-${count.index + 1}"
+    Name = "${var.name}-${var.environment}-nat-${count.index + 1}"
   })
 
   depends_on = [aws_internet_gateway.this]
@@ -191,7 +191,7 @@ resource "aws_route_table" "private_db" {
   vpc_id = aws_vpc.this.id
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-private-db-${var.availability_zones[count.index]}-rt"
+    Name = "${var.name}-${var.environment}-private-db-${var.availability_zones[count.index]}-rt"
   })
 }
 
@@ -218,6 +218,6 @@ resource "aws_vpc_endpoint" "s3" {
   route_table_ids = aws_route_table.private_app[*].id
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-s3-endpoint"
+    Name = "${var.name}-${var.environment}-s3-endpoint"
   })
 }
