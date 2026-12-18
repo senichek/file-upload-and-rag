@@ -71,7 +71,7 @@ resource "aws_subnet" "private_app" {
   map_public_ip_on_launch = false
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-app-${var.availability_zones[count.index]}"
+    Name = "${var.name}-private-app-${var.availability_zones[count.index]}"
     Tier = "private-app"
   })
 }
@@ -89,7 +89,7 @@ resource "aws_subnet" "private_db" {
   map_public_ip_on_launch = false
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-db-${var.availability_zones[count.index]}"
+    Name = "${var.name}-private-db-${var.availability_zones[count.index]}"
     Tier = "private-db"
   })
 }
@@ -129,7 +129,7 @@ resource "aws_route_table" "private_app" {
   vpc_id = aws_vpc.this.id
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-app-${var.availability_zones[count.index]}-rt"
+    Name = "${var.name}-private-app-${var.availability_zones[count.index]}-rt"
   })
 }
 
@@ -191,7 +191,7 @@ resource "aws_route_table" "private_db" {
   vpc_id = aws_vpc.this.id
 
   tags = merge(local.common_tags, {
-    Name = "${var.name}-db-${var.availability_zones[count.index]}-rt"
+    Name = "${var.name}-private-db-${var.availability_zones[count.index]}-rt"
   })
 }
 
