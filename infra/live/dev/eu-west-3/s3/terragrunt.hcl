@@ -33,4 +33,8 @@ inputs = {
       max_age_seconds = 3000
     }
   ]
+
+  tags = {
+    Environment = local.env_config.locals.environment
+  }
 }

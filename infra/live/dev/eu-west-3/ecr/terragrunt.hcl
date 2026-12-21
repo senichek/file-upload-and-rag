@@ -16,4 +16,8 @@ terraform {
 inputs = {
   name = local.env_config.locals.name
   environment = local.env_config.locals.environment
+
+  tags = {
+    Environment = local.env_config.locals.environment
+  }
 }
