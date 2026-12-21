@@ -21,6 +21,10 @@ inputs = {
   name                       = local.env_config.locals.name
   environment                = local.env_config.locals.environment
 
+  tags = {
+    Environment = local.env_config.locals.environment
+  }
+
   deletion_protection = false
 
   minimum_password_length = 12

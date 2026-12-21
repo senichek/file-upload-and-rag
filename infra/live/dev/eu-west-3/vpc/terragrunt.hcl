@@ -45,4 +45,8 @@ inputs = {
   enable_s3_gateway_endpoint = (
     local.env_config.locals.enable_s3_gateway_endpoint
   )
+
+  tags = {
+    Environment = local.env_config.locals.environment
+  }
 }

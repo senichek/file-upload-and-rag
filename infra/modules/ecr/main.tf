@@ -1,13 +1,11 @@
 
 locals {
-  common_tags = merge(var.tags, {
-    Environment = var.environment
-    ManagedBy   = "Terraform"
-  })
+  resource_name = "${var.name}-${var.environment}"
+  tags = var.tags
 }
 
 resource "aws_ecr_repository" "this" {
-  name = var.name
+  name = "${local.resource_name}"
 
   image_tag_mutability = "IMMUTABLE"
 
@@ -18,6 +16,8 @@ resource "aws_ecr_repository" "this" {
   encryption_configuration {
     encryption_type = "AES256"
   }
+
+  tags = "${local.tags}"
 }
 
 resource "aws_ecr_lifecycle_policy" "this" {

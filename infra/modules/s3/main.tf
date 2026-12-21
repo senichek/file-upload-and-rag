@@ -1,9 +1,7 @@
 
 locals {
-  common_tags = merge(var.tags, {
-    Environment = var.environment
-    ManagedBy   = "Terraform"
-  })
+  resource_name = "${var.bucket_name}-${var.environment}"
+  tags = var.tags
 }
 
 # --------------------------------------------------
@@ -11,12 +9,10 @@ locals {
 # --------------------------------------------------
 
 resource "aws_s3_bucket" "this" {
-  bucket        = var.bucket_name
+  bucket        = "${local.resource_name}"
   force_destroy = var.force_destroy
 
-  tags = merge(local.common_tags, {
-    Name = var.bucket_name
-  })
+  tags = "${local.tags}"
 }
 
 # --------------------------------------------------

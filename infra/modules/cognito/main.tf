@@ -1,11 +1,6 @@
-
 locals {
-  common_tags = merge(var.tags, {
-    Environment = var.environment
-    ManagedBy   = "Terraform"
-  })
-
   resource_name = "${var.name}-${var.environment}"
+  tags = var.tags
 }
 
 # --------------------------------------------------
@@ -13,7 +8,7 @@ locals {
 # --------------------------------------------------
 
 resource "aws_cognito_user_pool" "this" {
-  name = "${local.resource_name}-user-pool"
+  name = "${local.resource_name}"
 
   deletion_protection = var.deletion_protection ? "ACTIVE" : "INACTIVE"
 
@@ -49,9 +44,7 @@ resource "aws_cognito_user_pool" "this" {
     default_email_option = "CONFIRM_WITH_CODE"
   }
 
-  tags = merge(local.common_tags, {
-    Name = "${local.resource_name}-user-pool"
-  })
+  tags = "${local.tags}"
 }
 
 # --------------------------------------------------
