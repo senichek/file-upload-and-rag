@@ -14,9 +14,9 @@ terraform {
 }
 
 inputs = {
-  role_name         = "${local.env_config.locals.name}-ECS-Execution"
-  role_description  = "IAM role for ECS"
-  environment       = local.env_config.locals.environment
+  role_name        = "${local.env_config.locals.name}-ECS-Execution"
+  role_description = "IAM execution role for ECS Fargate tasks"
+  environment      = local.env_config.locals.environment
 
   max_session_duration = 3600
 
@@ -40,44 +40,55 @@ inputs = {
 
       conditions = []
     }
-]
+  ]
 
   # Permissions policies
   permissions = [
     {
-      name        = "S3Access"
-      description = "Allow access to application S3 bucket"
+      name        = "EcrAccess"
+      description = "Allow ECS Fargate to pull images from ECR"
 
       policy = {
         Version = "2012-10-17"
 
         Statement = [
           {
+            Sid    = "ECRAuthorization"
             Effect = "Allow"
 
             Action = [
-              "s3:GetObject",
-              "s3:PutObject",
-              "s3:ListBucket"
+              "ecr:GetAuthorizationToken"
+            ]
+
+            Resource = ["*"]
+          },
+          {
+            Sid    = "ECRImagePull"
+            Effect = "Allow"
+
+            Action = [
+              "ecr:BatchCheckLayerAvailability",
+              "ecr:GetDownloadUrlForLayer",
+              "ecr:BatchGetImage"
             ]
 
             Resource = [
-              "arn:aws:s3:::my-application-bucket",
-              "arn:aws:s3:::my-application-bucket/*"
+              "arn:aws:ecr:${local.env_config.locals.aws_region}:${local.env_config.locals.aws_account_id}:repository/${local.env_config.locals.name}-${local.env_config.locals.environment}"
             ]
           }
         ]
       }
     },
     {
-      name        = "CloudWatchAccess"
-      description = "Allow writing application logs"
+      name        = "CloudWatchLogs"
+      description = "Allow ECS Fargate to publish container logs"
 
       policy = {
         Version = "2012-10-17"
 
         Statement = [
           {
+            Sid    = "CloudWatchLogsAccess"
             Effect = "Allow"
 
             Action = [
@@ -86,13 +97,15 @@ inputs = {
             ]
 
             Resource = [
-              "arn:aws:logs:*:*:log-group:/application/*"
+              "arn:aws:logs:${local.env_config.locals.aws_region}:${local.env_config.locals.aws_account_id}:log-group:/application/*:log-stream:*"
             ]
           }
         ]
       }
     }
   ]
+
+  managed_policy_arns = []
 
   tags = {
     Environment = local.env_config.locals.environment

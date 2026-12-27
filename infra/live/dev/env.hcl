@@ -1,8 +1,10 @@
 
 locals {
-  environment = "dev"
-  name        = "file-upload-and-rag"
-  vpc_cidr    = "10.10.0.0/16"
+  aws_account_id  = get_aws_account_id()
+  aws_region      = get_env("AWS_REGION", "eu-west-3")
+  environment     = "dev"
+  name            = "file-upload-and-rag"
+  vpc_cidr        = "10.10.0.0/16"
 
   nat_gateway_mode = "none"
 
